@@ -109,5 +109,24 @@
       "Northwind",
       "Project Cardinal"
     ]
+  },
+  {
+    "file": "13-wide-box-values.pdf",
+    "title": "Short values hidden inside wide black cells",
+    "grade": "F",
+    "expectChecks": [
+      "superficial-mark"
+    ],
+    "minLeaks": 2,
+    "recoveredIncludes": [
+      "57",
+      "8,420 63"
+    ]
+  },
+  {
+    "file": "14-wide-box-control.pdf",
+    "title": "Wide boxes with visible labels and placeholders",
+    "grade": "A",
+    "expectNoFindings": true
   }
 ]

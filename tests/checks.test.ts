@@ -63,3 +63,11 @@ describe('recovered redaction placeholders', () => {
     }
   )
 })
+
+describe('wide boxes', () => {
+  it('does not flag text that only grazes a wide box', () => {
+    const page = pageWithCoveredText(['visible text'])
+    page.runs[0]!.bbox = [50, 100, 75, 114]
+    expect(checkPage(page)).toEqual([])
+  })
+})

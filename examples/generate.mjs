@@ -425,6 +425,54 @@ const add = (file, title, bytes, expect) => {
   )
 }
 
+// 13) Short values inside wide boxes, before and after the black fill.
+{
+  let c = textAt(440, 700, '57')
+  c += '0 0 0 rg\n300 697 200 15 re f\n'
+  c += '300 637 200 32 re f\n'
+  c += textAt(440, 655, '8,420')
+  c += textAt(455, 640, '63')
+  add(
+    '13-wide-box-values.pdf',
+    'Short values hidden inside wide black cells',
+    serialize([
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      page(''),
+      stream(c),
+      FONT,
+    ]),
+    {
+      grade: 'F',
+      expectChecks: ['superficial-mark'],
+      minLeaks: 2,
+      recoveredIncludes: ['57', '8,420 63'],
+    }
+  )
+}
+
+// 14) Wide boxes with visible labels or placeholders contain no hidden values.
+{
+  let c = '0 0 0 rg\n300 697 200 15 re f\n'
+  c += `1 1 1 rg\n${textAt(440, 700, 'Private')}`
+  c += '0 0 0 rg\n300 647 200 15 re f\n'
+  c += textAt(440, 650, '[XXX]')
+  c += '300 597 200 15 re f\n'
+  c += textAt(400, 600, '[redacted]')
+  add(
+    '14-wide-box-control.pdf',
+    'Wide boxes with visible labels and placeholders',
+    serialize([
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      page(''),
+      stream(c),
+      FONT,
+    ]),
+    {grade: 'A', expectNoFindings: true}
+  )
+}
+
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(fixtures, null, 2))
 console.log(`Wrote ${fixtures.length} example PDFs + manifest.json to ${OUT}`)
 for (const f of fixtures) console.log(`  ${f.file} — grade ${f.grade}`)

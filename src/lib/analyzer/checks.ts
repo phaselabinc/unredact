@@ -92,7 +92,7 @@ function describeLeak(
       return {
         title: 'Text is still under the box',
         detail:
-          'A black box was drawn over this text, but the text itself was never removed. It stays selectable, searchable, and copy-pasteable.',
+          'A black area hides this text, but the text itself remains in the PDF. It stays selectable, searchable, and copy-pasteable.',
       }
   }
 }
@@ -421,7 +421,16 @@ export function checkPage(extract: PageExtract, deadline?: number): Finding[] {
     }
     const coverOverText = coverW > 0 ? Math.min(1, coveredW / coverW) : 0
 
-    if (coverOverText >= MIN_COVERAGE && overlapping.length > 0) {
+    // A short value can sit inside a wide table-cell redaction without filling
+    // much of its width. Measure coverage of the text as well as of the cover;
+    // a run that only grazes the box must not qualify through this path.
+    const containsText = overlapping.some(
+      (r) => coverage(r.bbox, cover.bbox) >= MIN_COVERAGE
+    )
+    if (
+      overlapping.length > 0 &&
+      (coverOverText >= MIN_COVERAGE || containsText)
+    ) {
       // A mark with real text under it — a recoverable leak.
       const check = leakCheckId(cover.kind, extract.hasLargeImage)
       const recovered = recoverUnder(overlapping, cover.bbox)

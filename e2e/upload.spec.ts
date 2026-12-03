@@ -115,7 +115,7 @@ test.describe('upload flow detects and alerts', () => {
     ).toHaveCount(1)
     await expect(
       first.getByText(
-        'A black box was drawn over this text, but the text itself was never removed. It stays selectable, searchable, and copy-pasteable.',
+        'A black area hides this text, but the text itself remains in the PDF. It stays selectable, searchable, and copy-pasteable.',
         {exact: true}
       )
     ).toHaveCount(1)

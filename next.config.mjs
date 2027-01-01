@@ -1,6 +1,7 @@
 /**
- * Static, non-nonce security headers live here. The Content-Security-Policy is
- * set per-request in middleware.ts so it can carry a fresh nonce.
+ * Static, non-nonce security headers live here. The page
+ * Content-Security-Policy is set per-request in middleware.ts so it can carry a
+ * fresh nonce.
  *
  * Security posture: this app analyzes PDFs entirely in the browser. No document
  * bytes are ever sent anywhere. The headers below lock the page down so that a
@@ -42,6 +43,19 @@ const nextConfig = {
           {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',
+          },
+        ],
+      },
+      {
+        // A worker uses the policy sent with its own script. The pdf.js worker
+        // reads CMaps and standard fonts from this origin and runs WebAssembly
+        // image decoders.
+        source: '/pdf.worker.min.mjs',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
           },
         ],
       },
